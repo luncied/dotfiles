@@ -115,11 +115,33 @@ fi
 [[ -f "$HOME/.eza.plugin.zsh" ]] && source "$HOME/.eza.plugin.zsh"
 [[ -f "$HOME/.bat.plugin.zsh" ]] && source "$HOME/.bat.plugin.zsh"
 
-alias clip="xclip -sel clip"
+#alias clip="xclip -sel clip"
 alias mirrors="sudo reflector --verbose --latest 5 --country 'United States' --age 6 --sort rate --save /etc/pacman.d/mirrorlist"
 alias update="paru -Syu --nocombinedupgrade"
 alias grub-update="sudo grub-mkconfig -o /boot/grub/grub.cfg"
 alias music="ncmpcpp"
+
+extractPorts () {
+  ports="$(cat $1 | grep -oP '\d{1,5}/open' | awk '{print $1}' FS='/' | xargs | tr ' ' ',')"
+  ip_address="$(cat $1 | grep -oP '\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}' | sort -u | head -n 1)"
+  echo -e "\n[*] Extracting information...\n" > extractPorts.tmp
+  echo -e "\t[*] IP Address: $ip_address" >> extractPorts.tmp
+  echo -e "\t[*] Open ports: $ports\n" >> extractPorts.tmp
+  echo $ports | tr -d '\n' | clip
+  echo -e "[*] Ports copied to clipboard\n" >> extractPorts.tmp
+  bat extractPorts.tmp
+  rm extractPorts.tmp
+}
+
+# End-of-line
+eol() {
+    awk 'NF{print $NF}'
+}
+
+# Copy-to-clipboard
+clip() {
+  [[ "$(uname)" == 'Darwin' ]] && pbcopy || xclip -sel clip
+}
 
 # ==========================================
 # TÍTULO DE LA VENTANA (Terminal)
