@@ -1,3 +1,5 @@
+[[ "$TERM" == "xterm" ]] && export TERM=xterm-256color
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -161,8 +163,41 @@ if [[ "$TERM" == (kitty*|alacritty*|tmux*|screen*|xterm*) ]]; then
     add-zsh-hook -Uz preexec xterm_title_preexec
 fi
 
+
+# ==========================================
+# UFW Functions for Pentest
+# ==========================================
+
+# Abre un puerto temporal marcado como 'pentest-tmp'
+# Uso: lab-open PUERTO [IP_OBJETIVO] [INTERFAZ] [tcp|udp]
+lab-open() {
+  local port="${1:?Uso: lab-open PUERTO [IP_OBJETIVO] [INTERFAZ] [tcp|udp]}"
+  local target="${2:-any}"
+  local iface="${3:-tun0}"
+  local proto="${4:-tcp}"
+  sudo ufw allow in on "$iface" from "$target" to any port "$port" proto "$proto" comment 'pentest-tmp'
+}
+
+# Elimina de golpe todas las reglas temporales sin tocar tus reglas fijas
+lab-clean() {
+  local nums
+  nums=$(sudo ufw status numbered | sed -n 's/^\[\s*\([0-9]\+\)\].*pentest-tmp.*/\1/p' | sort -rn)
+  if [[ -z "$nums" ]]; then
+    echo "No hay reglas temporales (pentest-tmp) en UFW."
+    return 0
+  fi
+  while IFS= read -r n; do
+    sudo ufw --force delete "$n"
+  done <<< "$nums"
+  sudo ufw status numbered
+} 
+
+
 # ==========================================
 # POWERLEVEL10K (Debe ir siempre al final)
 # ==========================================
 source ~/powerlevel10k/powerlevel10k.zsh-theme
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+
+
