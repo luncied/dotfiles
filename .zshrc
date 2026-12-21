@@ -193,6 +193,30 @@ lab-clean() {
 } 
 
 
+# Alias remotos (Tailscale)
+alias go-arch="ssh arch"
+alias go-wsl="ssh wsl"
+alias labsys-ctl="ssh -t arch '~/labsys-ctl.sh'"
+
+# Entrar a sesión persistente en eden (mosh + tmux)
+alias eden='mosh eden -- tmux new-session -A -s main'
+
+# Túnel SOCKS5 rápido en el puerto 1080 sin encender Exit Node global 
+alias eden-socks='ssh -D 1080 -N -q eden'
+                                                                      # Lanzar un comando pesado en eden en segundo plano y recibir aviso en eden-bot
+eden-job() {
+  local name="${1:?Uso: eden-job NOMBRE \"comando a ejecutar\"}"        shift
+  local cmd="$*"
+  [[ -z "$cmd" ]] && { echo "Falta el comando."; return 1; }
+  local b64
+  b64=$(printf '%s' "$cmd" | base64 | tr -d '\n')
+  local sess="job_${name}_$(date +%H%M%S)"
+  ssh eden "tmux new-session -d -s '$sess' \"\$HOME/.local/bin/eden-task '$name' '$b64'\""
+  echo "🚀 Lanzado en eden (tmux: $sess). Recibirás aviso en eden-bot al terminar."
+}
+
+
+
 # ==========================================
 # POWERLEVEL10K (Debe ir siempre al final)
 # ==========================================
