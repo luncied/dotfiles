@@ -793,7 +793,7 @@ do_termux_proot_setup() {
   if [[ "$OS_FAMILIA" == "termux" ]]; then
     echo "==> 📱 Configurando puente Termux ↔ proot-distro..."
     mkdir -p "$HOME/shared" "$HOME/.shortcuts" "$HOME/.termux"
-    ensure_termux_module --force
+    ensure_termux_module
     safe_link "$HOME/.zshrc.termux" ".zshrc.termux"
 
     cat <<'WIDGET_ARCH_EOF' >"$HOME/.shortcuts/arch.sh"

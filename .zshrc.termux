@@ -1,6 +1,16 @@
 # === Configuración exclusiva de Termux ===
 export PATH="$HOME/go/bin:$HOME/.local/bin:$PATH"
 
+# Agente SSH persistente compartido entre pestañas (sin bloquear P10k)
+if [[ -d "$HOME/.ssh" ]]; then
+  export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+  ssh-add -l >/dev/null 2>&1
+  if [[ $? -eq 2 ]]; then
+    rm -f "$SSH_AUTH_SOCK"
+    eval "$(ssh-agent -a "$SSH_AUTH_SOCK" -s)" >/dev/null
+  fi
+fi
+
 # Lanzador limpio de Arch Linux en proot-distro (usuario luncie + carpetas compartidas)
 arch() {
   local bind_args=(
