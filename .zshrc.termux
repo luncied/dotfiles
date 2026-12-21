@@ -1,0 +1,27 @@
+# === Configuración exclusiva de Termux ===
+export PATH="$HOME/go/bin:$HOME/.local/bin:$PATH"
+
+# Lanzador limpio de Arch Linux en proot-distro (usuario luncie + carpetas compartidas)
+arch() {
+  local bind_args=(
+    --user luncie
+    --shared-tmp
+    --bind "$HOME/shared:/home/luncie/shared"
+  )
+  [[ -d "$HOME/storage/downloads" ]] && bind_args+=(--bind "$HOME/storage/downloads:/home/luncie/downloads")
+
+  if [ "$#" -gt 0 ]; then
+    proot-distro login archlinux "${bind_args[@]}" -- "$@"
+  else
+    proot-distro login archlinux "${bind_args[@]}"
+  fi
+}
+
+# Acceso directo como root a Arch en proot-distro (solo para mantenimiento)
+arch-root() {
+  if [ "$#" -gt 0 ]; then
+    proot-distro login archlinux --shared-tmp -- "$@"
+  else
+    proot-distro login archlinux --shared-tmp
+  fi
+}

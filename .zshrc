@@ -200,4 +200,8 @@ source ~/powerlevel10k/powerlevel10k.zsh-theme
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 
-
+# === Módulos gestionados por setup_dotfiles.sh ===
+[[ -f "$HOME/.p10k.themes.zsh" ]] && source "$HOME/.p10k.themes.zsh"
+if [[ -n "${TERMUX_VERSION:-}" ]] && [[ -f "$HOME/.zshrc.termux" ]]; then
+  source "$HOME/.zshrc.termux"
+fi
