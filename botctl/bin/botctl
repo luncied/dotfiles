@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BOTCTL_ROOT="${BOTCTL_ROOT:-$HOME/.local/share/botctl}"
+
+source "${BOTCTL_ROOT}/config/bots.conf"
+source "${BOTCTL_ROOT}/lib/ssh.sh"
+source "${BOTCTL_ROOT}/lib/systemd.sh"
+source "${BOTCTL_ROOT}/lib/ui.sh"
+
+ui_run_cli "$@"
+
