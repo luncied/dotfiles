@@ -506,7 +506,11 @@ apply_links() {
   safe_link "$HOME/.config/nvim" ".config/nvim"
 
   if [[ "$OS_FAMILIA" == "termux" ]]; then
+    mkdir -p "$HOME/.termux"
     safe_link "$HOME/.zshrc.termux" ".zshrc.termux"
+    safe_link "$HOME/.termux/termux.properties" ".termux/termux.properties"
+    safe_link "$HOME/.termux/colors.properties" ".termux/colors.properties"
+    command -v termux-reload-settings &>/dev/null && termux-reload-settings
   fi
 }
 
@@ -677,6 +681,8 @@ do_restore() {
   restore_item "$HOME/.p10k.zsh" "p10k-user.zsh"
   restore_item "$HOME/.p10k.themes.zsh" ".p10k.themes.zsh"
   restore_item "$HOME/.zshrc.termux" ".zshrc.termux"
+  restore_item "$HOME/.termux/termux.properties" ".termux/termux.properties"
+  restore_item "$HOME/.termux/colors.properties" ".termux/colors.properties"
   restore_item "$HOME/.eza.plugin.zsh" ".eza.plugin.zsh"
   restore_item "$HOME/.bat.plugin.zsh" ".bat.plugin.zsh"
   restore_item "$HOME/.config/nvim" ".config/nvim"
