@@ -493,6 +493,28 @@ HOOK_EOF
   fi
 }
 
+link_botctl() {
+  local botctl_src="$DOTFILES_DIR/botctl"
+  [ ! -d "$botctl_src" ] && return 0
+
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share"
+  chmod +x "$botctl_src/bin/botctl"
+  safe_link "$HOME/.local/bin/botctl" "botctl/bin/botctl"
+  safe_link "$HOME/.local/share/botctl" "botctl"
+
+  if [[ "$OS_FAMILIA" == "termux" ]]; then
+    mkdir -p "$HOME/.shortcuts"
+    chmod +x "$botctl_src/shortcuts/bots.sh"
+    safe_link "$HOME/.shortcuts/bots.sh" "botctl/shortcuts/bots.sh"
+  fi
+}
+
+restore_botctl() {
+  restore_item "$HOME/.local/bin/botctl" "botctl/bin/botctl"
+  restore_item "$HOME/.local/share/botctl" "botctl"
+  restore_item "$HOME/.shortcuts/bots.sh" "botctl/shortcuts/bots.sh"
+}
+
 apply_links() {
   ensure_p10k_themes_module
   ensure_termux_module
@@ -504,6 +526,7 @@ apply_links() {
   safe_link "$HOME/.eza.plugin.zsh" ".eza.plugin.zsh"
   safe_link "$HOME/.bat.plugin.zsh" ".bat.plugin.zsh"
   safe_link "$HOME/.config/nvim" ".config/nvim"
+  link_botctl
 
   if [[ "$OS_FAMILIA" == "termux" ]]; then
     mkdir -p "$HOME/.termux"
@@ -686,6 +709,7 @@ do_restore() {
   restore_item "$HOME/.eza.plugin.zsh" ".eza.plugin.zsh"
   restore_item "$HOME/.bat.plugin.zsh" ".bat.plugin.zsh"
   restore_item "$HOME/.config/nvim" ".config/nvim"
+  restore_botctl
 
   echo "🎉 Restauración completada. Los enlaces al repositorio han sido eliminados."
 }
