@@ -531,7 +531,9 @@ apply_links() {
   if [[ "$OS_FAMILIA" == "termux" ]]; then
     mkdir -p "$HOME/.termux"
     safe_link "$HOME/.zshrc.termux" ".zshrc.termux"
-    safe_link "$HOME/.termux/termux.properties" ".termux/termux.properties"
+    rm -f "$HOME/.termux/termux.properties" "$HOME/.config/termux/termux.properties"
+    cp "$DOTFILES_DIR/.termux/termux.properties" "$HOME/.termux/termux.properties"
+    chmod 600 "$HOME/.termux/termux.properties"
     safe_link "$HOME/.termux/colors.properties" ".termux/colors.properties"
     command -v termux-reload-settings &>/dev/null && termux-reload-settings
   fi
